@@ -1,11 +1,16 @@
 import os
+
+# 1. Suppress TensorFlow C++ low-level warning logs (CUDA, AVX2, etc.)
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
+
 import joblib
 import numpy as np
 import streamlit as st
 import tensorflow as tf
 
 # ==========================================
-# 1. PAGE CONFIGURATION & METADATA
+# 2. PAGE CONFIGURATION & METADATA
 # ==========================================
 st.set_page_config(
     page_title="Breast Cancer AI Detection System",
@@ -15,7 +20,7 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. CUSTOM CSS - DARK MEDICAL GLASSMORPHISM
+# 3. CUSTOM CSS - DARK MEDICAL GLASSMORPHISM
 # ==========================================
 st.markdown("""
 <style>
@@ -234,7 +239,7 @@ header {visibility: hidden;}
 
 
 # ==========================================
-# 3. RESOURCE LOADING WITH CACHING
+# 4. RESOURCE LOADING WITH CACHING
 # ==========================================
 @st.cache_resource(show_spinner=False)
 def load_ml_assets():
@@ -262,7 +267,7 @@ if scaler is None or model is None:
 
 
 # ==========================================
-# 4. HERO BANNER
+# 5. HERO BANNER
 # ==========================================
 st.markdown("""
 <div class="hero-container">
@@ -318,7 +323,7 @@ st.markdown("<br>", unsafe_allow_html=True)
 
 
 # ==========================================
-# 5. ABOUT PROJECT SECTION
+# 6. ABOUT PROJECT SECTION
 # ==========================================
 st.markdown("""
 <div class="glass-card">
@@ -337,12 +342,12 @@ st.markdown("""
 
 
 # ==========================================
-# 6. INSTRUCTIONS SECTION
+# 7. INSTRUCTIONS SECTION
 # ==========================================
 st.markdown("""
 <div class="glass-card">
     <div class="section-header">📋 Usage Instructions</div>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1deg)); gap: 15px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px;">
         <div style="color: #cbd5e1;">1. <strong>Fill Inputs:</strong> Provide values for all 30 medical measurements in the tabs below.</div>
         <div style="color: #cbd5e1;">2. <strong>Numeric Input:</strong> Ensure all fields contain valid numerical values.</div>
         <div style="color: #cbd5e1;">3. <strong>Precision:</strong> Decimal figures are fully supported for finer diagnostic inputs.</div>
@@ -353,11 +358,10 @@ st.markdown("""
 
 
 # ==========================================
-# 7. PATIENT MEDICAL MEASUREMENTS INPUTS
+# 8. PATIENT MEDICAL MEASUREMENTS INPUTS
 # ==========================================
 st.markdown('<div class="section-header">🩺 Patient Medical Measurements</div>', unsafe_allow_html=True)
 
-# Default baseline values (Dataset Means) to make inputs convenient
 defaults = {
     'mean_radius': 14.12, 'mean_texture': 19.28, 'mean_perimeter': 91.96, 'mean_area': 654.88, 'mean_smoothness': 0.096,
     'mean_compactness': 0.104, 'mean_concavity': 0.088, 'mean_concave_points': 0.048, 'mean_symmetry': 0.181, 'mean_fractal_dimension': 0.062,
@@ -426,7 +430,7 @@ st.markdown("<br>", unsafe_allow_html=True)
 
 
 # ==========================================
-# 8. PREDICTION CENTER & LOGIC
+# 9. PREDICTION CENTER & LOGIC
 # ==========================================
 st.markdown("""
 <div class="glass-card" style="text-align: center;">
@@ -437,7 +441,6 @@ st.markdown("""
 analyze_button = st.button("🧠 Analyze Tumour")
 
 if analyze_button:
-    # Build array in explicit exact feature order expected by Breast Cancer Dataset
     feature_order = [
         'mean_radius', 'mean_texture', 'mean_perimeter', 'mean_area', 'mean_smoothness',
         'mean_compactness', 'mean_concavity', 'mean_concave_points', 'mean_symmetry', 'mean_fractal_dimension',
@@ -450,22 +453,19 @@ if analyze_button:
     try:
         raw_values = np.array([float(inputs[feat]) for feat in feature_order]).reshape(1, -1)
         
-        # Preprocessing using saved StandardScaler
+        # Scale inputs using loaded scaler
         scaled_values = scaler.transform(raw_values)
         
-        # Inference using loaded TensorFlow model
-        raw_pred = model.predict(scaled_values)
+        # Execute TensorFlow prediction
+        raw_pred = model.predict(scaled_values, verbose=0)
         
-        # Handle single probability sigmoid output or 2-class softmax
         if raw_pred.shape[-1] == 1:
             prob_malignant = float(raw_pred[0][0])
             prob_benign = 1.0 - prob_malignant
         else:
-            # Assuming class index 0: Benign, index 1: Malignant
             prob_benign = float(raw_pred[0][0])
             prob_malignant = float(raw_pred[0][1])
 
-        # Determine Prediction Category
         is_malignant = prob_malignant > 0.5
         confidence = (prob_malignant if is_malignant else prob_benign) * 100
 
@@ -507,7 +507,7 @@ st.markdown("<br>", unsafe_allow_html=True)
 
 
 # ==========================================
-# 9. HOW IT WORKS TIMELINE
+# 10. HOW IT WORKS TIMELINE
 # ==========================================
 st.markdown("""
 <div class="glass-card">
@@ -537,7 +537,7 @@ st.markdown("""
 
 
 # ==========================================
-# 10. TECHNOLOGY STACK & MODEL INFO
+# 11. TECHNOLOGY STACK & MODEL INFO
 # ==========================================
 c_tech, c_model = st.columns(2)
 
@@ -585,7 +585,7 @@ st.markdown("<br>", unsafe_allow_html=True)
 
 
 # ==========================================
-# 11. DISCLAIMERS AND WARNINGS
+# 12. DISCLAIMERS AND WARNINGS
 # ==========================================
 c_disc, c_warn = st.columns(2)
 
@@ -619,7 +619,7 @@ st.markdown("<br>", unsafe_allow_html=True)
 
 
 # ==========================================
-# 12. CREDITS & DEVELOPER INFORMATION
+# 13. CREDITS & DEVELOPER INFORMATION
 # ==========================================
 st.markdown("""
 <div class="glass-card" style="text-align: center;">
@@ -633,7 +633,7 @@ st.markdown("""
 
 
 # ==========================================
-# 13. FOOTER
+# 14. FOOTER
 # ==========================================
 st.markdown("""
 <div style="text-align: center; padding: 30px 0; color: #64748b; font-size: 0.9rem;">
