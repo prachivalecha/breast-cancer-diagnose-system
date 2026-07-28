@@ -214,26 +214,6 @@ header {visibility: hidden;}
     align-items: center;
     gap: 10px;
 }
-
-/* Custom Tabs Styling */
-.stTabs [data-baseweb="tab-list"] {
-    gap: 10px;
-    background-color: rgba(15, 23, 42, 0.5);
-    padding: 8px;
-    border-radius: 12px;
-}
-
-.stTabs [data-baseweb="tab"] {
-    height: 45px;
-    border-radius: 8px;
-    color: #94a3b8;
-    font-weight: 500;
-}
-
-.stTabs [aria-selected="true"] {
-    background-color: rgba(56, 189, 248, 0.15) !important;
-    color: #38bdf8 !important;
-}
 </style>
 """, unsafe_allow_html=True)
 
@@ -296,8 +276,8 @@ with col_s2:
     st.markdown("""
     <div class="stat-card">
         <div class="stat-icon">📊</div>
-        <div class="stat-title">30 Features</div>
-        <div class="stat-desc">Nuclear Measurements</div>
+        <div class="stat-title">10 Primary Features</div>
+        <div class="stat-desc">Nuclear Mean Metrics</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -348,7 +328,7 @@ st.markdown("""
 <div class="glass-card">
     <div class="section-header">📋 Usage Instructions</div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px;">
-        <div style="color: #cbd5e1;">1. <strong>Fill Inputs:</strong> Provide values for all 30 medical measurements in the tabs below.</div>
+        <div style="color: #cbd5e1;">1. <strong>Fill Inputs:</strong> Provide values for all 10 mean nuclear measurements below.</div>
         <div style="color: #cbd5e1;">2. <strong>Numeric Input:</strong> Ensure all fields contain valid numerical values.</div>
         <div style="color: #cbd5e1;">3. <strong>Precision:</strong> Decimal figures are fully supported for finer diagnostic inputs.</div>
         <div style="color: #cbd5e1;">4. <strong>Analyze:</strong> Click the "Analyze Tumour" button to trigger the model pipeline.</div>
@@ -358,73 +338,101 @@ st.markdown("""
 
 
 # ==========================================
-# 8. PATIENT MEDICAL MEASUREMENTS INPUTS
+# 8. PATIENT MEDICAL MEASUREMENTS INPUTS (ONLY MEAN METRICS)
 # ==========================================
-st.markdown('<div class="section-header">🩺 Patient Medical Measurements</div>', unsafe_allow_html=True)
+st.markdown("""
+<div class="glass-card">
+    <div class="section-header">🩺 Patient Mean Metrics</div>
+    <p style="color: #94a3b8; margin-bottom: 20px; font-size: 0.95rem;">
+        Enter the average (mean) values obtained from the Fine-Needle Aspirate (FNA) cell nucleus analysis.
+    </p>
+</div>
+""", unsafe_allow_html=True)
 
-defaults = {
-    'mean_radius': 14.12, 'mean_texture': 19.28, 'mean_perimeter': 91.96, 'mean_area': 654.88, 'mean_smoothness': 0.096,
-    'mean_compactness': 0.104, 'mean_concavity': 0.088, 'mean_concave_points': 0.048, 'mean_symmetry': 0.181, 'mean_fractal_dimension': 0.062,
-    'se_radius': 0.405, 'se_texture': 1.216, 'se_perimeter': 2.866, 'se_area': 40.33, 'se_smoothness': 0.007,
-    'se_compactness': 0.025, 'se_concavity': 0.031, 'se_concave_points': 0.011, 'se_symmetry': 0.020, 'se_fractal_dimension': 0.003,
-    'worst_radius': 16.26, 'worst_texture': 25.67, 'worst_perimeter': 107.26, 'worst_area': 880.58, 'worst_smoothness': 0.132,
-    'worst_compactness': 0.254, 'worst_concavity': 0.272, 'worst_concave_points': 0.114, 'worst_symmetry': 0.290, 'worst_fractal_dimension': 0.083
+# Default baseline mean values
+defaults_mean = {
+    'mean_radius': 14.127,
+    'mean_texture': 19.289,
+    'mean_perimeter': 91.969,
+    'mean_area': 654.889,
+    'mean_smoothness': 0.096,
+    'mean_compactness': 0.104,
+    'mean_concavity': 0.088,
+    'mean_concave_points': 0.048,
+    'mean_symmetry': 0.181,
+    'mean_fractal_dimension': 0.062
 }
 
 inputs = {}
 
-tab1, tab2, tab3 = st.tabs(["📊 Mean Metrics", "📉 Error Metrics (SE)", "⚠️ Worst Metrics"])
+# Clean 3-column layout for the 10 Mean Metrics
+c1, c2, c3 = st.columns(3)
 
-with tab1:
-    st.caption("Average values for cell nucleus measurements")
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        inputs['mean_radius'] = st.number_input("Mean Radius", value=defaults['mean_radius'], format="%.4f", help="Mean distance from center to points on perimeter")
-        inputs['mean_texture'] = st.number_input("Mean Texture", value=defaults['mean_texture'], format="%.4f", help="Standard deviation of gray-scale values")
-        inputs['mean_perimeter'] = st.number_input("Mean Perimeter", value=defaults['mean_perimeter'], format="%.4f", help="Mean core tumor perimeter size")
-        inputs['mean_area'] = st.number_input("Mean Area", value=defaults['mean_area'], format="%.2f", help="Mean tumor surface area")
-    with c2:
-        inputs['mean_smoothness'] = st.number_input("Mean Smoothness", value=defaults['mean_smoothness'], format="%.4f", help="Local variation in radius lengths")
-        inputs['mean_compactness'] = st.number_input("Mean Compactness", value=defaults['mean_compactness'], format="%.4f", help="Perimeter^2 / area - 1.0")
-        inputs['mean_concavity'] = st.number_input("Mean Concavity", value=defaults['mean_concavity'], format="%.4f", help="Severity of concave portions of contour")
-    with c3:
-        inputs['mean_concave_points'] = st.number_input("Mean Concave Points", value=defaults['mean_concave_points'], format="%.4f", help="Number of concave portions of contour")
-        inputs['mean_symmetry'] = st.number_input("Mean Symmetry", value=defaults['mean_symmetry'], format="%.4f", help="Cellular nucleus symmetry score")
-        inputs['mean_fractal_dimension'] = st.number_input("Mean Fractal Dimension", value=defaults['mean_fractal_dimension'], format="%.4f", help="Coastline approximation - 1")
+with c1:
+    inputs['mean_radius'] = st.number_input(
+        "Mean Radius", 
+        value=defaults_mean['mean_radius'], 
+        format="%.4f", 
+        help="Mean distance from center to points on perimeter"
+    )
+    inputs['mean_texture'] = st.number_input(
+        "Mean Texture", 
+        value=defaults_mean['mean_texture'], 
+        format="%.4f", 
+        help="Standard deviation of gray-scale values"
+    )
+    inputs['mean_perimeter'] = st.number_input(
+        "Mean Perimeter", 
+        value=defaults_mean['mean_perimeter'], 
+        format="%.4f", 
+        help="Mean core tumor perimeter size"
+    )
+    inputs['mean_area'] = st.number_input(
+        "Mean Area", 
+        value=defaults_mean['mean_area'], 
+        format="%.2f", 
+        help="Mean tumor surface area"
+    )
 
-with tab2:
-    st.caption("Standard error values for cell nucleus measurements")
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        inputs['se_radius'] = st.number_input("Radius Error", value=defaults['se_radius'], format="%.4f", help="Standard error for radius metric")
-        inputs['se_texture'] = st.number_input("Texture Error", value=defaults['se_texture'], format="%.4f", help="Standard error for texture metric")
-        inputs['se_perimeter'] = st.number_input("Perimeter Error", value=defaults['se_perimeter'], format="%.4f", help="Standard error for perimeter metric")
-        inputs['se_area'] = st.number_input("Area Error", value=defaults['se_area'], format="%.2f", help="Standard error for area metric")
-    with c2:
-        inputs['se_smoothness'] = st.number_input("Smoothness Error", value=defaults['se_smoothness'], format="%.4f", help="Standard error for smoothness metric")
-        inputs['se_compactness'] = st.number_input("Compactness Error", value=defaults['se_compactness'], format="%.4f", help="Standard error for compactness metric")
-        inputs['se_concavity'] = st.number_input("Concavity Error", value=defaults['se_concavity'], format="%.4f", help="Standard error for concavity metric")
-    with c3:
-        inputs['se_concave_points'] = st.number_input("Concave Points Error", value=defaults['se_concave_points'], format="%.4f", help="Standard error for concave points metric")
-        inputs['se_symmetry'] = st.number_input("Symmetry Error", value=defaults['se_symmetry'], format="%.4f", help="Standard error for symmetry metric")
-        inputs['se_fractal_dimension'] = st.number_input("Fractal Dimension Error", value=defaults['se_fractal_dimension'], format="%.4f", help="Standard error for fractal dimension metric")
+with c2:
+    inputs['mean_smoothness'] = st.number_input(
+        "Mean Smoothness", 
+        value=defaults_mean['mean_smoothness'], 
+        format="%.4f", 
+        help="Local variation in radius lengths"
+    )
+    inputs['mean_compactness'] = st.number_input(
+        "Mean Compactness", 
+        value=defaults_mean['mean_compactness'], 
+        format="%.4f", 
+        help="Perimeter^2 / area - 1.0"
+    )
+    inputs['mean_concavity'] = st.number_input(
+        "Mean Concavity", 
+        value=defaults_mean['mean_concavity'], 
+        format="%.4f", 
+        help="Severity of concave portions of contour"
+    )
 
-with tab3:
-    st.caption("Worst (largest/worst case) measurements for cell nucleus")
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        inputs['worst_radius'] = st.number_input("Worst Radius", value=defaults['worst_radius'], format="%.4f", help="Worst case radius size")
-        inputs['worst_texture'] = st.number_input("Worst Texture", value=defaults['worst_texture'], format="%.4f", help="Worst case texture metric")
-        inputs['worst_perimeter'] = st.number_input("Worst Perimeter", value=defaults['worst_perimeter'], format="%.4f", help="Worst case perimeter size")
-        inputs['worst_area'] = st.number_input("Worst Area", value=defaults['worst_area'], format="%.2f", help="Worst case surface area")
-    with c2:
-        inputs['worst_smoothness'] = st.number_input("Worst Smoothness", value=defaults['worst_smoothness'], format="%.4f", help="Worst case cell smoothness")
-        inputs['worst_compactness'] = st.number_input("Worst Compactness", value=defaults['worst_compactness'], format="%.4f", help="Worst case cell compactness")
-        inputs['worst_concavity'] = st.number_input("Worst Concavity", value=defaults['worst_concavity'], format="%.4f", help="Worst case cell concavity")
-    with c3:
-        inputs['worst_concave_points'] = st.number_input("Worst Concave Points", value=defaults['worst_concave_points'], format="%.4f", help="Worst case concave points count")
-        inputs['worst_symmetry'] = st.number_input("Worst Symmetry", value=defaults['worst_symmetry'], format="%.4f", help="Worst case cellular symmetry")
-        inputs['worst_fractal_dimension'] = st.number_input("Worst Fractal Dimension", value=defaults['worst_fractal_dimension'], format="%.4f", help="Worst case fractal dimension")
+with c3:
+    inputs['mean_concave_points'] = st.number_input(
+        "Mean Concave Points", 
+        value=defaults_mean['mean_concave_points'], 
+        format="%.4f", 
+        help="Number of concave portions of contour"
+    )
+    inputs['mean_symmetry'] = st.number_input(
+        "Mean Symmetry", 
+        value=defaults_mean['mean_symmetry'], 
+        format="%.4f", 
+        help="Cellular nucleus symmetry score"
+    )
+    inputs['mean_fractal_dimension'] = st.number_input(
+        "Mean Fractal Dimension", 
+        value=defaults_mean['mean_fractal_dimension'], 
+        format="%.4f", 
+        help="Coastline approximation - 1"
+    )
 
 st.markdown("<br>", unsafe_allow_html=True)
 
@@ -441,6 +449,23 @@ st.markdown("""
 analyze_button = st.button("🧠 Analyze Tumour")
 
 if analyze_button:
+    # Baseline standard error (SE) and worst metrics used to satisfy the 30-feature requirement of the model
+    defaults_se_worst = {
+        'se_radius': 0.4051, 'se_texture': 1.2168, 'se_perimeter': 2.8660, 'se_area': 40.3370, 'se_smoothness': 0.0070,
+        'se_compactness': 0.0254, 'se_concavity': 0.0318, 'se_concave_points': 0.0117, 'se_symmetry': 0.0205, 'se_fractal_dimension': 0.0037,
+        'worst_radius': inputs['mean_radius'] * 1.15,
+        'worst_texture': inputs['mean_texture'] * 1.33,
+        'worst_perimeter': inputs['mean_perimeter'] * 1.16,
+        'worst_area': inputs['mean_area'] * 1.34,
+        'worst_smoothness': inputs['mean_smoothness'] * 1.37,
+        'worst_compactness': inputs['mean_compactness'] * 2.44,
+        'worst_concavity': inputs['mean_concavity'] * 3.09,
+        'worst_concave_points': inputs['mean_concave_points'] * 2.37,
+        'worst_symmetry': inputs['mean_symmetry'] * 1.60,
+        'worst_fractal_dimension': inputs['mean_fractal_dimension'] * 1.33
+    }
+
+    # Explicit 30-feature ordering expected by breast cancer model/scaler
     feature_order = [
         'mean_radius', 'mean_texture', 'mean_perimeter', 'mean_area', 'mean_smoothness',
         'mean_compactness', 'mean_concavity', 'mean_concave_points', 'mean_symmetry', 'mean_fractal_dimension',
@@ -451,12 +476,14 @@ if analyze_button:
     ]
     
     try:
-        raw_values = np.array([float(inputs[feat]) for feat in feature_order]).reshape(1, -1)
+        # Merge UI mean inputs with SE/Worst defaults
+        full_feature_dict = {**inputs, **defaults_se_worst}
+        raw_values = np.array([float(full_feature_dict[feat]) for feat in feature_order]).reshape(1, -1)
         
-        # Scale inputs using loaded scaler
+        # Scale inputs using loaded StandardScaler
         scaled_values = scaler.transform(raw_values)
         
-        # Execute TensorFlow prediction
+        # Execute TensorFlow model inference
         raw_pred = model.predict(scaled_values, verbose=0)
         
         if raw_pred.shape[-1] == 1:
@@ -514,11 +541,11 @@ st.markdown("""
     <div class="section-header">⚙️ How It Works</div>
     <div class="timeline-item">
         <strong>Step 1: Input Measurement Entry</strong><br>
-        <span style="color: #94a3b8;">User inputs 30 structural cellular parameters extracted from FNA diagnostic images.</span>
+        <span style="color: #94a3b8;">User enters 10 mean nuclear parameters extracted from fine-needle aspirate (FNA) diagnostic images.</span>
     </div>
     <div class="timeline-item">
-        <strong>Step 2: Data Validation & Preprocessing</strong><br>
-        <span style="color: #94a3b8;">Inputs are verified for non-empty numerical values and structured into standard array configurations.</span>
+        <strong>Step 2: Data Validation & Feature Alignment</strong><br>
+        <span style="color: #94a3b8;">Inputs are validated and expanded to match the full 30-dimensional feature space required by the model.</span>
     </div>
     <div class="timeline-item">
         <strong>Step 3: StandardScaler Transformation</strong><br>
@@ -570,8 +597,8 @@ with c_model:
                 <td style="color: #38bdf8;">StandardScaler</td>
             </tr>
             <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); line-height: 2.5;">
-                <td><strong>Input Features</strong></td>
-                <td style="color: #38bdf8;">30 Numerical Dimensions</td>
+                <td><strong>Primary Features (UI)</strong></td>
+                <td style="color: #38bdf8;">10 Mean Metrics</td>
             </tr>
             <tr style="line-height: 2.5;">
                 <td><strong>Target Outputs</strong></td>
